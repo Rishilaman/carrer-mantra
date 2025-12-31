@@ -1,6 +1,6 @@
-import { MessageSquare, FileText, Map, Zap } from 'lucide-react';
+import { MessageSquare, FileText, Map, Zap, LogOut, Briefcase, Users } from 'lucide-react';
 
-function Dashboard({ onNavigate, user }) {
+function Dashboard({ onNavigate, user, onLogout }) {
   const tools = [
     {
       id: 'chat',
@@ -31,6 +31,29 @@ function Dashboard({ onNavigate, user }) {
     }
   ];
 
+  // Add Job Board / Recruiter Panel based on role
+  if (!user?.role || user.role === 'student') {
+    tools.push({
+      id: 'job-board',
+      title: 'Job Board',
+      description: 'Find your dream job and apply to thousands of openings',
+      icon: Briefcase,
+      gradient: 'from-green-500 to-emerald-500',
+      bgGradient: 'from-green-500/20 to-emerald-500/20',
+      features: ['Search jobs', 'Easy apply', 'Track status']
+    });
+  } else if (user?.role === 'recruiter' || user?.role === 'admin') {
+    tools.push({
+      id: 'recruiter-dashboard',
+      title: 'Recruiter Panel',
+      description: 'Post jobs, manage applications, and find top talent',
+      icon: Users,
+      gradient: 'from-cyan-500 to-teal-500',
+      bgGradient: 'from-cyan-500/20 to-teal-500/20',
+      features: ['Post unlimited jobs', 'Manage candidates', 'Application insights']
+    });
+  }
+
   return (
     <div className="min-h-full bg-gradient-to-br from-gray-900 via-purple-900 to-blue-900">
       {/* Animated background */}
@@ -43,9 +66,18 @@ function Dashboard({ onNavigate, user }) {
         {/* Hero Section */}
         <div className="container mx-auto px-4 py-6 lg:py-12 pb-8">
           <div className="text-center mb-8 lg:mb-12">
-            <div className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-sm px-3 py-1.5 rounded-full mb-4 border border-white/20">
-              <Zap className="w-4 h-4 text-yellow-400" />
-              <span className="text-white/90 text-xs lg:text-sm">Welcome back, {user?.name || 'Student'}!</span>
+            <div className="flex w-full justify-between items-start mb-4">
+              <div className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-sm px-3 py-1.5 rounded-full border border-white/20">
+                <Zap className="w-4 h-4 text-yellow-400" />
+                <span className="text-white/90 text-xs lg:text-sm">Welcome back, {user?.name || 'Student'}!</span>
+              </div>
+              <button
+                onClick={onLogout}
+                className="inline-flex items-center gap-2 bg-red-500/10 hover:bg-red-500/20 text-red-200 px-4 py-2 rounded-lg transition-colors border border-red-500/20"
+              >
+                <LogOut className="w-4 h-4" />
+                <span>Logout</span>
+              </button>
             </div>
             <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold text-white mb-3">
               Your AI Career Tools
@@ -56,7 +88,7 @@ function Dashboard({ onNavigate, user }) {
           </div>
 
           {/* Tool Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 lg:gap-6 max-w-6xl mx-auto">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-4 lg:gap-6 max-w-5xl mx-auto">
             {tools.map((tool) => (
               <button
                 key={tool.id}
@@ -65,7 +97,7 @@ function Dashboard({ onNavigate, user }) {
               >
                 {/* Gradient background on hover */}
                 <div className={`absolute inset-0 bg-gradient-to-br ${tool.bgGradient} opacity-0 group-hover:opacity-100 transition-opacity duration-300`}></div>
-                
+
                 <div className="relative z-10">
                   {/* Icon */}
                   <div className={`inline-flex p-3 rounded-lg bg-gradient-to-br ${tool.gradient} mb-4 transform group-hover:scale-110 transition-all duration-300 shadow-lg`}>

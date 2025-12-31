@@ -1,0 +1,10 @@
+[
+  {
+    "_id": "1766853858938",
+    "username": "admin",
+    "email": "admin@careermantra.ai",
+    "password": "$2b$10$duQ57dSgPHs7iolvEvIjqOMCz6N9Hjjv6xvJ.EJO9SpLwVDE/4pK.",
+    "role": "admin",
+    "createdAt": "2025-12-27T16:44:18.938Z"
+  }
+]

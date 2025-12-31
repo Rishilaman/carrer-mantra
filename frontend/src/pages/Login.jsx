@@ -1,228 +1,199 @@
 import { useState } from 'react';
-import { Mail, Lock, Eye, EyeOff, Loader2 } from 'lucide-react';
-import { registerUser, loginUser } from '../services/authService';
+// import { useNavigate } from 'react-router-dom';
+import { Shield, Loader2, Eye, EyeOff } from 'lucide-react';
+import axios from 'axios';
 
-function Login({ onLogin }) {
+function Login({ onLogin, onAdminLogin }) {
+  // const navigate = useNavigate(); // REMOVED: Caused crash because no Router context exists
   const [isLogin, setIsLogin] = useState(true);
+  const [showPassword, setShowPassword] = useState(false);
   const [formData, setFormData] = useState({
     email: '',
     password: '',
     name: '',
-    rememberMe: false
+    role: 'student',
+    phoneNumber: ''
   });
-  const [showPassword, setShowPassword] = useState(false);
+  const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState('');
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setError('');
+    setError("");
     setIsLoading(true);
 
     try {
       if (isLogin) {
-        // Login with Firebase
-        const userData = await loginUser(formData.email, formData.password);
-        
-        // Store user data locally
-        localStorage.setItem('user', JSON.stringify(userData));
-        if (formData.rememberMe) {
-          localStorage.setItem('rememberMe', 'true');
-        }
-        
-        onLogin(userData);
-      } else {
-        // Register with Firebase
-        await registerUser(formData.email, formData.password, formData.name);
-        
-        // Sign out the user after registration so they must login
-        const { logoutUser } = await import('../services/authService');
-        await logoutUser();
-        
-        // After successful registration, switch to login mode
-        setIsLogin(true);
-        setFormData({
-          email: '',
-          password: '',
-          name: '',
-          rememberMe: false
+        // LOGIN
+        const response = await axios.post('/api/auth/login', {
+          email: formData.email,
+          password: formData.password
         });
-        setError('');
-        
-        // Show success message
-        alert('Account created successfully! Please login with your credentials.');
+
+        localStorage.setItem('token', response.data.token);
+        localStorage.setItem('user', JSON.stringify(response.data.user));
+        onLogin(response.data.user);
+        // navigate('/dashboard'); // REMOVED
+
+      } else {
+        // SIGNUP
+        const response = await axios.post('/api/auth/register', {
+          name: formData.name,
+          email: formData.email,
+          password: formData.password,
+          role: formData.role,
+          phoneNumber: formData.phoneNumber
+        });
+
+        // Direct Login after Signup (OTP Disabled)
+        localStorage.setItem('token', response.data.token);
+        localStorage.setItem('user', JSON.stringify(response.data.user));
+        onLogin(response.data.user);
+        // navigate('/dashboard'); // REMOVED
+        alert("Account created successfully!");
       }
-    } catch (error) {
-      console.error('Auth error:', error);
-      
-      // Handle Firebase error messages
-      let errorMessage = 'Authentication failed. Please try again.';
-      if (error.code === 'auth/email-already-in-use') {
-        errorMessage = 'Email already in use. Please login instead.';
-      } else if (error.code === 'auth/invalid-email') {
-        errorMessage = 'Invalid email address.';
-      } else if (error.code === 'auth/weak-password') {
-        errorMessage = 'Password should be at least 6 characters.';
-      } else if (error.code === 'auth/user-not-found' || error.code === 'auth/wrong-password') {
-        errorMessage = 'Invalid email or password.';
-      } else if (error.code === 'auth/invalid-credential') {
-        errorMessage = 'Invalid email or password.';
-      }
-      
-      setError(errorMessage);
+    } catch (err) {
+      setError(
+        err.response?.data?.error ||
+        "Authentication failed. Please try again."
+      );
     } finally {
       setIsLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-900 via-purple-900 to-blue-900 flex items-center justify-center p-4">
-      {/* Animated background elements */}
-      <div className="absolute inset-0 overflow-hidden">
-        <div className="absolute -top-40 -right-40 w-80 h-80 bg-purple-500 rounded-full mix-blend-multiply filter blur-xl opacity-20 animate-blob"></div>
-        <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-blue-500 rounded-full mix-blend-multiply filter blur-xl opacity-20 animate-blob animation-delay-2000"></div>
-        <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-80 h-80 bg-pink-500 rounded-full mix-blend-multiply filter blur-xl opacity-20 animate-blob animation-delay-4000"></div>
-      </div>
-
-      <div className="relative w-full max-w-md">
-        {/* Logo and Title */}
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-gray-900 via-purple-900 to-blue-900 p-4">
+      <div className="w-full max-w-md">
+        {/* LOGO */}
         <div className="text-center mb-6">
-          <img 
-            src="/logo.svg" 
-            alt="Career Mantra AI" 
-            className="w-24 h-24 rounded-2xl mb-4 shadow-2xl animate-float mx-auto"
-          />
-          <h1 className="text-3xl font-bold text-white mb-2">Career Mantra AI</h1>
-          <p className="text-sm text-blue-200">Your Intelligent Career Companion</p>
+          <img src="/logo.svg" alt="Career Mantra AI" className="w-24 h-24 mx-auto mb-4" />
+          <h1 className="text-3xl font-bold text-white">Career Mantra AI</h1>
+          <p className="text-blue-200 text-sm">
+            Your Intelligent Career Companion
+          </p>
         </div>
 
-        {/* Login/Register Card */}
-        <div className="bg-white/10 backdrop-blur-lg rounded-2xl shadow-2xl p-6 border border-white/20">
+        {/* CARD */}
+        <div className="bg-white/10 backdrop-blur-lg rounded-2xl p-6 border border-white/20">
+
+          {/* TOGGLE */}
           <div className="flex gap-2 mb-4">
             <button
-              onClick={() => setIsLogin(true)}
-              className={`flex-1 py-2 px-4 rounded-lg font-medium transition-all text-sm ${
-                isLogin
-                  ? 'bg-gradient-to-r from-blue-500 to-purple-600 text-white shadow-lg'
-                  : 'text-white/70 hover:text-white'
-              }`}
+              onClick={() => { setIsLogin(true); setError(""); }}
+              className={`flex-1 py-2 rounded-lg ${isLogin
+                ? "bg-purple-600 text-white"
+                : "text-white/70"
+                }`}
             >
               Login
             </button>
             <button
-              onClick={() => setIsLogin(false)}
-              className={`flex-1 py-2 px-4 rounded-lg font-medium transition-all text-sm ${
-                !isLogin
-                  ? 'bg-gradient-to-r from-blue-500 to-purple-600 text-white shadow-lg'
-                  : 'text-white/70 hover:text-white'
-              }`}
+              onClick={() => { setIsLogin(false); setError(""); }}
+              className={`flex-1 py-2 rounded-lg ${!isLogin
+                ? "bg-purple-600 text-white"
+                : "text-white/70"
+                }`}
             >
               Sign Up
             </button>
           </div>
 
+          {/* FORM */}
           <form onSubmit={handleSubmit} className="space-y-3">
+
             {!isLogin && (
-              <div>
-                <label className="block text-white/90 text-xs font-medium mb-1.5">
-                  Full Name
-                </label>
+              <>
                 <input
                   type="text"
+                  placeholder="Full Name"
                   value={formData.name}
-                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                  className="w-full px-4 py-2.5 bg-white/10 border border-white/20 rounded-lg text-white text-sm placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all"
-                  placeholder="Enter your name"
-                  required={!isLogin}
+                  onChange={(e) =>
+                    setFormData({ ...formData, name: e.target.value })
+                  }
+                  required
+                  className="w-full px-4 py-2 rounded-lg bg-white/10 text-white placeholder-white/50 border border-white/10 focus:border-purple-500 outline-none"
                 />
-              </div>
+
+                <input
+                  type="tel"
+                  placeholder="Phone Number"
+                  value={formData.phoneNumber}
+                  onChange={(e) =>
+                    setFormData({ ...formData, phoneNumber: e.target.value })
+                  }
+                  required
+                  className="w-full px-4 py-2 rounded-lg bg-white/10 text-white placeholder-white/50 border border-white/10 focus:border-purple-500 outline-none"
+                />
+
+                <div className="relative">
+                  <select
+                    value={formData.role}
+                    onChange={(e) => setFormData({ ...formData, role: e.target.value })}
+                    className="w-full px-4 py-2 rounded-lg bg-white/10 text-white border border-white/10 focus:border-purple-500 outline-none appearance-none"
+                  >
+                    <option value="student" className="text-gray-900">Sign up as Student</option>
+                    <option value="recruiter" className="text-gray-900">Sign up as Recruiter</option>
+                  </select>
+                </div>
+              </>
             )}
 
-            <div>
-              <label className="block text-white/90 text-xs font-medium mb-1.5">
-                Email Address
-              </label>
-              <div className="relative">
-                <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-white/50" />
-                <input
-                  type="email"
-                  value={formData.email}
-                  onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                  className="w-full pl-10 pr-4 py-2.5 bg-white/10 border border-white/20 rounded-lg text-white text-sm placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all"
-                  placeholder="your.email@example.com"
-                  required
-                />
-              </div>
-            </div>
+            <input
+              type="email"
+              placeholder="Email"
+              value={formData.email}
+              onChange={(e) =>
+                setFormData({ ...formData, email: e.target.value })
+              }
+              required
+              className="w-full px-4 py-2 rounded-lg bg-white/10 text-white"
+            />
 
-            <div>
-              <label className="block text-white/90 text-xs font-medium mb-1.5">
-                Password
-              </label>
-              <div className="relative">
-                <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-white/50" />
-                <input
-                  type={showPassword ? 'text' : 'password'}
-                  value={formData.password}
-                  onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                  className="w-full pl-10 pr-10 py-2.5 bg-white/10 border border-white/20 rounded-lg text-white text-sm placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all"
-                  placeholder="Enter your password"
-                  required
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 transform -translate-y-1/2 text-white/50 hover:text-white transition-colors"
-                >
-                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                </button>
-              </div>
+            <div className="relative">
+              <input
+                type={showPassword ? "text" : "password"}
+                placeholder="Password"
+                value={formData.password}
+                onChange={(e) =>
+                  setFormData({
+                    ...formData,
+                    password: e.target.value,
+                  })
+                }
+                required
+                className="w-full px-4 py-2 rounded-lg bg-white/10 text-white"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                className="absolute right-3 top-2.5 text-white/60"
+              >
+                {showPassword ? <EyeOff /> : <Eye />}
+              </button>
             </div>
-
-            {isLogin && (
-              <div className="flex items-center">
-                <input
-                  type="checkbox"
-                  id="rememberMe"
-                  checked={formData.rememberMe}
-                  onChange={(e) => setFormData({ ...formData, rememberMe: e.target.checked })}
-                  className="w-4 h-4 rounded border-white/20 bg-white/10 text-purple-600 focus:ring-purple-500"
-                />
-                <label htmlFor="rememberMe" className="ml-2 text-white/80 text-sm">
-                  Remember me
-                </label>
-              </div>
-            )}
 
             {error && (
-              <div className="bg-red-500/20 border border-red-500/50 rounded-lg p-2.5 text-red-200 text-xs">
-                {error}
-              </div>
+              <div className="text-red-300 text-sm">{error}</div>
             )}
 
             <button
               type="submit"
               disabled={isLoading}
-              className="w-full py-2.5 bg-gradient-to-r from-blue-500 to-purple-600 text-white rounded-lg font-medium text-sm hover:from-blue-600 hover:to-purple-700 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-offset-2 focus:ring-offset-gray-900 disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 flex items-center justify-center gap-2"
+              className="w-full py-2 bg-gradient-to-r from-blue-500 to-purple-600 rounded-lg text-white flex justify-center"
             >
-              {isLoading ? (
-                <>
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                  {isLogin ? 'Logging in...' : 'Creating account...'}
-                </>
-              ) : (
-                <>{isLogin ? 'Login' : 'Create Account'}</>
-              )}
+              {isLoading ? <Loader2 className="animate-spin" /> : isLogin ? "Login" : "Create Account"}
             </button>
           </form>
 
-          <div className="mt-4 text-center text-white/60 text-xs">
-            {isLogin ? "Don't have an account? " : 'Already have an account? '}
+          {/* Admin Login Button */}
+          <div className="mt-6 pt-4 border-t border-white/20">
             <button
-              onClick={() => setIsLogin(!isLogin)}
-              className="text-blue-300 hover:text-blue-200 font-medium transition-colors"
+              onClick={onAdminLogin}
+              className="w-full flex items-center justify-center gap-2 py-2 bg-gradient-to-r from-red-600 to-orange-600 hover:from-red-700 hover:to-orange-700 rounded-lg text-white transition-colors"
             >
-              {isLogin ? 'Sign up' : 'Login'}
+              <Shield className="w-4 h-4" />
+              Admin Login
             </button>
           </div>
         </div>

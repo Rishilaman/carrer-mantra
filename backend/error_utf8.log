@@ -1,0 +1,47 @@
+﻿node : file:///C:/User
+s/rishi/OneDrive/Deskt
+op/Career%20Mantra%20A
+I/backend/server.js:22
+2
+At line:1 char:1
++ node server.js 2>&1 
+| Out-File -Encoding 
+utf8 error_utf8.log
++ ~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo    
+          : NotSpeci  
+  fied: (file:///C:   
+ /User...d/server.    
+js:222:String) []    
+, RemoteException
+    + FullyQualifiedE 
+   rrorId : NativeCo  
+  mmandError
+ 
+  }
+  ^
+
+SyntaxError: Missing 
+catch or finally 
+after try
+    at compileSourceTe
+xtModule (node:interna
+l/modules/esm/utils:34
+4:16)
+    at ModuleLoader.mo
+duleStrategy (node:int
+ernal/modules/esm/tran
+slators:106:18)
+    at #translate (nod
+e:internal/modules/esm
+/loader:534:12)
+    at ModuleLoader.lo
+adAndTranslate (node:i
+nternal/modules/esm/lo
+ader:581:27)
+    at async 
+ModuleJob._link (node:
+internal/modules/esm/m
+odule_job:116:19)
+
+Node.js v23.10.0

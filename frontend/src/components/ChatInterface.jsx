@@ -26,7 +26,7 @@ function ChatInterface({ sessionId, onFirstMessage }) {
 
     const userMessage = { role: 'user', content: input };
     setMessages(prev => [...prev, userMessage]);
-    
+
     if (messages.length === 0) {
       onFirstMessage(sessionId, input);
     }
@@ -35,7 +35,7 @@ function ChatInterface({ sessionId, onFirstMessage }) {
     setIsLoading(true);
 
     try {
-      const response = await axios.post('http://localhost:3001/api/chat', {
+      const response = await axios.post('/api/chat', {
         messages: [...messages, userMessage],
         systemPrompt: `You are Career Mantra AI, an expert career coach and mentor. You provide personalized career guidance, 
         resume feedback, interview preparation, career transition advice, and skill development recommendations. 
@@ -46,7 +46,7 @@ function ChatInterface({ sessionId, onFirstMessage }) {
         role: 'assistant',
         content: response.data.message || 'I apologize, but I encountered an issue. Please try again.'
       };
-      
+
       setMessages(prev => [...prev, assistantMessage]);
     } catch (error) {
       console.error('Error:', error);
@@ -66,9 +66,9 @@ function ChatInterface({ sessionId, onFirstMessage }) {
         {messages.length === 0 ? (
           <div className="max-w-3xl mx-auto h-full flex items-center justify-center">
             <div className="text-center">
-              <img 
-                src="/logo.svg" 
-                alt="Career Mantra AI" 
+              <img
+                src="/logo.svg"
+                alt="Career Mantra AI"
                 className="w-24 h-24 rounded-2xl mb-6 shadow-lg mx-auto animate-float"
               />
               <h2 className="text-3xl font-bold text-white mb-3">
@@ -113,11 +113,10 @@ function ChatInterface({ sessionId, onFirstMessage }) {
                   </div>
                 )}
                 <div
-                  className={`max-w-[75%] rounded-2xl px-5 py-3 ${
-                    message.role === 'user'
+                  className={`max-w-[75%] rounded-2xl px-5 py-3 ${message.role === 'user'
                       ? 'bg-gradient-to-r from-blue-600 to-purple-600 text-white shadow-md'
                       : 'bg-white text-gray-900 shadow-sm border border-gray-200'
-                  }`}
+                    }`}
                 >
                   <p className="whitespace-pre-wrap leading-relaxed">{message.content}</p>
                 </div>

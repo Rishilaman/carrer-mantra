@@ -14,9 +14,17 @@ function ResumeAnalyzer() {
     if (!file) return;
 
     // Check file type
-    const allowedTypes = ['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'text/plain'];
+    const allowedTypes = [
+      'application/pdf',
+      'application/msword',
+      'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+      'text/plain',
+      'image/jpeg',
+      'image/png',
+      'image/webp'
+    ];
     if (!allowedTypes.includes(file.type)) {
-      alert('Please upload a PDF, DOC, DOCX, or TXT file');
+      alert('Please upload a PDF, DOC, DOCX, TXT, or Image (JPG, PNG) file');
       return;
     }
 
@@ -78,7 +86,7 @@ function ResumeAnalyzer() {
   };
 
   return (
-    <div className="flex-1 overflow-y-auto p-4 lg:p-6">
+    <div className="p-4 lg:p-6">
       <div className="max-w-6xl mx-auto">
         <div className="bg-white/10 backdrop-blur-lg rounded-xl shadow-lg border border-white/20 p-4 lg:p-6 mb-6">
           <div className="flex items-start gap-4 mb-6">
@@ -88,7 +96,7 @@ function ResumeAnalyzer() {
             <div>
               <h2 className="text-xl lg:text-2xl font-bold text-white mb-2">AI Resume Analyzer</h2>
               <p className="text-white/80">
-                Paste your resume text below and get instant AI-powered feedback on content, 
+                Paste your resume text below and get instant AI-powered feedback on content,
                 formatting, keywords, and improvement suggestions.
               </p>
             </div>
@@ -104,7 +112,7 @@ function ResumeAnalyzer() {
                 <input
                   ref={fileInputRef}
                   type="file"
-                  accept=".pdf,.doc,.docx,.txt"
+                  accept=".pdf,.doc,.docx,.txt,.jpg,.jpeg,.png,.webp"
                   onChange={handleFileUpload}
                   className="hidden"
                   id="resume-upload"
@@ -115,7 +123,7 @@ function ResumeAnalyzer() {
                 >
                   <Upload className="w-5 h-5 text-white" />
                   <span className="text-white text-sm">
-                    {uploadedFile ? uploadedFile.name : 'Choose file (PDF, DOC, DOCX, TXT)'}
+                    {uploadedFile ? uploadedFile.name : 'Choose file (PDF, DOC, IMG)'}
                   </span>
                 </label>
                 {uploadedFile && (
@@ -129,7 +137,7 @@ function ResumeAnalyzer() {
                 )}
               </div>
               <p className="text-xs text-white/50 mt-2">
-                Supported formats: PDF, DOC, DOCX, TXT (Max 5MB)
+                Supported formats: PDF, DOC, DOCX, TXT, JPG, PNG (Max 5MB)
               </p>
             </div>
 

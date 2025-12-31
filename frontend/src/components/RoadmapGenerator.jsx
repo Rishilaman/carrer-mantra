@@ -30,7 +30,7 @@ function RoadmapGenerator() {
   };
 
   return (
-    <div className="flex-1 overflow-y-auto p-4 lg:p-6">
+    <div className="p-4 lg:p-6">
       <div className="max-w-6xl mx-auto">
         <div className="bg-white/10 backdrop-blur-lg rounded-xl shadow-lg border border-white/20 p-4 lg:p-6 mb-6">
           <div className="flex items-start gap-4 mb-6">

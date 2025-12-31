@@ -1,0 +1,5 @@
+John Doe
+Software Engineer
+Skills: React, Node.js, Python
+Experience: 5 years at Tech Corp.
+Education: BS in Computer Science
